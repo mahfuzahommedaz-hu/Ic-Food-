@@ -27,7 +27,7 @@ class IconicFoodApp extends StatelessWidget {
 class Food {
   final String name;
   final String category;
-  final double price;
+  final int price;
   final String emoji;
 
   const Food({
@@ -46,8 +46,8 @@ class HomePage extends StatefulWidget {
 }
 
 class _HomePageState extends State<HomePage> {
-  String selectedCategory = 'All';
   int cartCount = 0;
+  String selectedCategory = 'All';
 
   final List<Food> foods = const [
     Food(
@@ -70,9 +70,15 @@ class _HomePageState extends State<HomePage> {
     ),
     Food(
       name: 'Chicken Curry & Rice',
-      category: 'Rice',
+      category: 'Curry',
       price: 14,
       emoji: '🍲',
+    ),
+    Food(
+      name: 'Beef Curry & Rice',
+      category: 'Curry',
+      price: 15,
+      emoji: '🥘',
     ),
     Food(
       name: 'Chicken Chowmein',
@@ -81,33 +87,39 @@ class _HomePageState extends State<HomePage> {
       emoji: '🍜',
     ),
     Food(
-      name: 'Chicken Momo',
+      name: 'Chicken Fried Rice',
       category: 'Fast Food',
-      price: 9,
-      emoji: '🥟',
+      price: 15,
+      emoji: '🍚',
     ),
-  ];
-
-  final List<String> categories = [
-    'All',
-    'Biryani',
-    'Rice',
-    'Fast Food',
+    Food(
+      name: 'Karak Tea',
+      category: 'Drinks',
+      price: 2,
+      emoji: '☕',
+    ),
   ];
 
   @override
   Widget build(BuildContext context) {
+    final categories = [
+      'All',
+      'Biryani',
+      'Curry',
+      'Fast Food',
+      'Drinks',
+    ];
+
     final filteredFoods = selectedCategory == 'All'
         ? foods
         : foods
             .where(
-              (food) =>
-                  food.category == selectedCategory,
+              (food) => food.category == selectedCategory,
             )
             .toList();
 
     return Scaffold(
-      backgroundColor: const Color(0xFFF8F8F8),
+      backgroundColor: const Color(0xFFF7F7F7),
       appBar: AppBar(
         backgroundColor: Colors.orange,
         foregroundColor: Colors.white,
@@ -118,73 +130,52 @@ class _HomePageState extends State<HomePage> {
           ),
         ),
         actions: [
-          Padding(
-            padding: const EdgeInsets.only(right: 16),
-            child: Center(
-              child: Text(
-                '🛒 $cartCount',
-                style: const TextStyle(
-                  fontSize: 20,
-                  fontWeight: FontWeight.bold,
+          IconButton(
+            icon: const Icon(Icons.shopping_cart),
+            onPressed: () {
+              ScaffoldMessenger.of(context).showSnackBar(
+                SnackBar(
+                  content: Text('Cart items: $cartCount'),
                 ),
-              ),
-            ),
+              );
+            },
           ),
         ],
       ),
-      body: ListView(
-        padding: const EdgeInsets.all(16),
+      body: Column(
         children: [
           Container(
+            width: double.infinity,
             padding: const EdgeInsets.all(20),
-            decoration: BoxDecoration(
-              color: Colors.orange,
-              borderRadius: BorderRadius.circular(18),
-            ),
+            color: Colors.orange.shade50,
             child: const Column(
-              crossAxisAlignment:
-                  CrossAxisAlignment.start,
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  'Welcome to ICONIC FOOD',
+                  'Delicious Food',
                   style: TextStyle(
-                    color: Colors.white,
-                    fontSize: 23,
+                    fontSize: 26,
                     fontWeight: FontWeight.bold,
                   ),
                 ),
-                SizedBox(height: 8),
-                Text(
-                  'Delicious food delivered to your door',
-                  style: TextStyle(
-                    color: Colors.white,
-                    fontSize: 14,
-                  ),
-                ),
+                SizedBox(height: 6),
+                Text('Fresh food delivered to your door'),
               ],
             ),
           ),
-          const SizedBox(height: 24),
-          const Text(
-            'Food Categories',
-            style: TextStyle(
-              fontSize: 20,
-              fontWeight: FontWeight.bold,
-            ),
-          ),
-          const SizedBox(height: 12),
           SizedBox(
-            height: 45,
+            height: 60,
             child: ListView(
               scrollDirection: Axis.horizontal,
+              padding: const EdgeInsets.all(8),
               children: categories.map((category) {
                 return Padding(
-                  padding:
-                      const EdgeInsets.only(right: 8),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 4,
+                  ),
                   child: ChoiceChip(
                     label: Text(category),
-                    selected:
-                        selectedCategory == category,
+                    selected: selectedCategory == category,
                     onSelected: (_) {
                       setState(() {
                         selectedCategory = category;
@@ -195,76 +186,50 @@ class _HomePageState extends State<HomePage> {
               }).toList(),
             ),
           ),
-          const SizedBox(height: 24),
-          const Text(
-            'Popular Foods',
-            style: TextStyle(
-              fontSize: 20,
-              fontWeight: FontWeight.bold,
+          Expanded(
+            child: ListView.builder(
+              padding: const EdgeInsets.all(12),
+              itemCount: filteredFoods.length,
+              itemBuilder: (context, index) {
+                final food = filteredFoods[index];
+
+                return Card(
+                  margin: const EdgeInsets.only(bottom: 12),
+                  child: ListTile(
+                    leading: Text(
+                      food.emoji,
+                      style: const TextStyle(fontSize: 36),
+                    ),
+                    title: Text(
+                      food.name,
+                      style: const TextStyle(
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                    subtitle: Text('${food.price} SAR'),
+                    trailing: IconButton(
+                      icon: const Icon(
+                        Icons.add_circle,
+                        color: Colors.orange,
+                        size: 32,
+                      ),
+                      onPressed: () {
+                        setState(() {
+                          cartCount++;
+                        });
+                      },
+                    ),
+                  ),
+                );
+              },
             ),
           ),
-          const SizedBox(height: 12),
-          ...filteredFoods.map((food) {
-            return Card(
-              margin:
-                  const EdgeInsets.only(bottom: 12),
-              child: ListTile(
-                contentPadding:
-                    const EdgeInsets.all(12),
-                leading: CircleAvatar(
-                  radius: 28,
-                  backgroundColor:
-                      Colors.orange.shade100,
-                  child: Text(
-                    food.emoji,
-                    style:
-                        const TextStyle(fontSize: 28),
-                  ),
-                ),
-                title: Text(
-                  food.name,
-                  style: const TextStyle(
-                    fontWeight: FontWeight.bold,
-                  ),
-                ),
-                subtitle: Text(
-                  '${food.price.toStringAsFixed(0)} SAR',
-                  style: const TextStyle(
-                    color: Colors.deepOrange,
-                    fontWeight: FontWeight.bold,
-                  ),
-                ),
-                trailing: IconButton(
-                  icon: const Icon(
-                    Icons.add_circle,
-                    color: Colors.orange,
-                    size: 32,
-                  ),
-                  onPressed: () {
-                    setState(() {
-                      cartCount++;
-                    });
-
-                    ScaffoldMessenger.of(context)
-                        .showSnackBar(
-                      SnackBar(
-                        content: Text(
-                          '${food.name} added to cart',
-                        ),
-                        duration:
-                            const Duration(seconds: 1),
-                      ),
-                    );
-                  },
-                ),
-              ),
-            );
-          }),
         ],
       ),
       bottomNavigationBar: BottomNavigationBar(
         selectedItemColor: Colors.orange,
         unselectedItemColor: Colors.grey,
+        type: BottomNavigationBarType.fixed,
         items: const [
           BottomNavigationBarItem(
             icon: Icon(Icons.home),
